@@ -1,0 +1,73 @@
+# Uyum panosunu GitHub Pages'e yayinlar.
+#
+# Veri depoda tutulmaz: is akisi sentetik veriyi burada uretir, kural
+# motorunu calistirir ve ciktisini arayuze verir. Boylece yayinlanan
+# pano her zaman depodaki kodun urettigi sonucu gosterir.
+
+name: Uyum panosunu yayinla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  insa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Python bagimliliklari
+        run: pip install -r requirements.txt
+
+      - name: Testleri calistir
+        run: python -m pytest tests/ -q
+
+      - name: Sentetik veriyi uret
+        run: python scripts/generate_data.py
+
+      - name: Kural motorunu calistir ve arayuz verisini hazirla
+        run: python scripts/web_veri_hazirla.py
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Arayuzu insa et
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  yayinla:
+    needs: insa
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dagitim.outputs.page_url }}
+    steps:
+      - id: dagitim
+        uses: actions/deploy-pages@v4
