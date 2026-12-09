@@ -11,3 +11,8 @@ data/*.parquet
 node_modules/
 dist/
 .DS_Store
+
+# web
+web/node_modules/
+web/dist/
+web/public/veri.json

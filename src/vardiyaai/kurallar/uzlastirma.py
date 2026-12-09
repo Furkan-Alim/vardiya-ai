@@ -61,19 +61,19 @@ def uzlastir(
         if calisma_plani and not girdi and not cikti:
             bulgular.append(Bulgu(
                 "DEVAMSIZLIK", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                f"{r.vardiya_kodu} vardiyasi planlanmis, giris-cikis kaydi yok.",
+                f"{r.vardiya_kodu} vardiyası planlanmış, giriş-çıkış kaydı yok.",
                 departman_kodu=dep,
             ))
             continue
 
         # 2) Plan yok ama calisilmis
         if (not planli or not calisma_plani) and (girdi or cikti):
-            neden = ("izinli gunde" if planli and r.vardiya_kodu == "IZ"
+            neden = ("izinli gününde" if planli and r.vardiya_kodu == "IZ"
                      else "hafta tatilinde" if planli and r.vardiya_kodu == "OFF"
-                     else "planda olmadigi halde")
+                     else "planda olmadığı halde")
             bulgular.append(Bulgu(
                 "PLANSIZ_CALISMA", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                f"Personel {neden} calismis gorunuyor.",
+                f"Personel {neden} çalışmış görünüyor.",
                 departman_kodu=dep,
             ))
             continue
@@ -85,14 +85,14 @@ def uzlastir(
         if girdi and not cikti:
             bulgular.append(Bulgu(
                 "EKSIK_CIKIS_KAYDI", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                "Giris kaydi var, cikis kaydi yok; calisma suresi hesaplanamiyor.",
+                "Giriş kaydı var, çıkış kaydı yok; çalışma süresi hesaplanamıyor.",
                 departman_kodu=dep,
             ))
             continue
         if cikti and not girdi:
             bulgular.append(Bulgu(
                 "EKSIK_GIRIS_KAYDI", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                "Cikis kaydi var, giris kaydi yok; calisma suresi hesaplanamiyor.",
+                "Çıkış kaydı var, giriş kaydı yok; çalışma süresi hesaplanamıyor.",
                 departman_kodu=dep,
             ))
             continue
@@ -104,15 +104,15 @@ def uzlastir(
         if cikis_fark > tol_cikis:
             bulgular.append(Bulgu(
                 "GEC_CIKIS", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                f"Planlanan cikistan {cikis_fark:.0f} dk sonra cikilmis; "
-                f"{tol_cikis} dk toleransi asiyor, fazla mesai sayilir.",
+                f"Planlanan çıkıştan {cikis_fark:.0f} dk sonra çıkılmış; "
+                f"{tol_cikis} dk toleransı aşıyor, fazla mesai sayılır.",
                 olculen=cikis_fark, sinir=float(tol_cikis), departman_kodu=dep,
             ))
         if giris_fark < -tol_giris:
             bulgular.append(Bulgu(
                 "ERKEN_GIRIS", Siddet.UYUMSUZLUK, r.sicil_no, r.tarih,
-                f"Planlanan baslangictan {-giris_fark:.0f} dk once girilmis; "
-                f"{tol_giris} dk toleransi asiyor, fazla mesai sayilir.",
+                f"Planlanan başlangıçtan {-giris_fark:.0f} dk önce girilmiş; "
+                f"{tol_giris} dk toleransı aşıyor, fazla mesai sayılır.",
                 olculen=-giris_fark, sinir=float(tol_giris), departman_kodu=dep,
             ))
 

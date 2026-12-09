@@ -41,8 +41,8 @@ alacagi riski coktan dogmustur.
 |---|---|
 | Sentetik veri ureteci | tamam |
 | Kural motoru (uyum kontrolu) | tamam |
-| Arayuz | siradaki |
-| Tahmin motoru | planlandi |
+| Web arayuzu (uyum panosu) | tamam |
+| Tahmin motoru | siradaki |
 | Optimizasyon motoru | planlandi |
 | Asistan | planlandi |
 
@@ -132,6 +132,26 @@ calisma 7,7 saate cikar ve kanun 60 dk ister; 60 dk verilirse calisma
 7,2 saate duser ve 30 dk yeterdi. Motor, kanunu saglayan en kucuk molayi
 arayarak bu dairesellikten cikar (`MevzuatKurallari.asgari_mola_dk`).
 
+## Web arayuzu
+
+Uyum panosu statik calisir: kural motoru bulgulari JSON'a yazar, arayuz
+onu okur. Boylece demo her zaman aninda acilir ve sunucu gerektirmez.
+Gercek dosya yukleme destegi icin ilerde FastAPI katmani eklenecektir.
+
+```bash
+python scripts/web_veri_hazirla.py   # web/public/veri.json uretir
+cd web && npm install && npm run dev
+```
+
+Pano dort bolumden olusur: ozet kutulari, aya gore bulgu grafigi,
+kural ve departman tablolari, personel detayi (haftalik calisma
+saatleri ve yasal sinir) ve suzulebilir bulgu listesi.
+
+Renkler dogrulanmis bir veri gorsellestirme paletinden alinmistir;
+siddet renkleri renk korlugu testinden gecer (en kotu cift DE 22,4) ve
+her yerde metin etiketiyle birlikte gosterilir, renk tek basina anlam
+tasimaz.
+
 ## Yapi
 
 ```
@@ -148,8 +168,11 @@ src/vardiyaai/
     uzlastirma.py    plan ile gerceklesenin karsilastirilmasi
     motor.py         kurallari calistirip rapor ureten katman
 scripts/
-  generate_data.py   uctan uca veri uretimi
-  uyum_raporu.py     uyum denetimi raporu
+  generate_data.py     uctan uca veri uretimi
+  uyum_raporu.py       komut satiri uyum raporu
+  web_veri_hazirla.py  arayuz icin JSON ciktisi
+web/
+  src/                 React + Vite + TypeScript uyum panosu
 docs/
   kalibrasyon.md     gercek veriden olculen parametreler
 tests/

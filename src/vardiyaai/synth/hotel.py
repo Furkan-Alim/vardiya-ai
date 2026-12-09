@@ -18,19 +18,19 @@ from ..config import DEPARTMANLAR, OTEL, OtelProfili
 
 ADLAR_E = [
     "Ahmet", "Mehmet", "Mustafa", "Emre", "Burak", "Serkan", "Hakan", "Onur",
-    "Kaan", "Cem", "Umut", "Baris", "Tolga", "Eren", "Deniz", "Alper",
-    "Yusuf", "Ibrahim", "Murat", "Okan", "Selim", "Volkan", "Ozan", "Berk",
+    "Kaan", "Cem", "Umut", "Barış", "Tolga", "Eren", "Deniz", "Alper",
+    "Yusuf", "İbrahim", "Murat", "Okan", "Selim", "Volkan", "Ozan", "Berk",
 ]
 ADLAR_K = [
-    "Ayse", "Fatma", "Zeynep", "Elif", "Merve", "Busra", "Seda", "Pinar",
+    "Ayşe", "Fatma", "Zeynep", "Elif", "Merve", "Büşra", "Seda", "Pınar",
     "Ebru", "Gamze", "Selin", "Derya", "Ceren", "Esra", "Hande", "Melis",
-    "Nazli", "Oyku", "Sibel", "Tugce", "Yasemin", "Aslihan", "Dilek", "Ece",
+    "Nazlı", "Öykü", "Sibel", "Tuğçe", "Yasemin", "Aslıhan", "Dilek", "Ece",
 ]
 SOYADLAR = [
-    "Yilmaz", "Kaya", "Demir", "Sahin", "Celik", "Yildiz", "Yildirim",
-    "Ozturk", "Aydin", "Ozdemir", "Arslan", "Dogan", "Kilic", "Aslan",
-    "Cetin", "Kara", "Koc", "Kurt", "Ozkan", "Simsek", "Polat", "Korkmaz",
-    "Erdogan", "Tas", "Aksoy", "Bulut", "Gunes", "Tekin", "Acar", "Bozkurt",
+    "Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Yıldırım",
+    "Öztürk", "Aydın", "Özdemir", "Arslan", "Doğan", "Kılıç", "Aslan",
+    "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek", "Polat", "Korkmaz",
+    "Erdoğan", "Taş", "Aksoy", "Bulut", "Güneş", "Tekin", "Acar", "Bozkurt",
 ]
 
 
@@ -42,7 +42,7 @@ def _slug(metin: str) -> str:
 # Gunluk ihtiyacin kac katı kadro tutulacagi (bkz. docs/kalibrasyon.md)
 KADRO_CARPANI = 1.17
 
-YONETICI_ANAHTARLARI = ("Sef", "Amiri", "Mudur")
+YONETICI_ANAHTARLARI = ("Şef", "Amiri", "Müdür")
 
 
 def _yonetici_mi(pozisyon: str) -> bool:
@@ -62,7 +62,7 @@ def _pozisyon_sec(
     piramit olusur.
     """
     if not pozisyonlar:
-        return "Gorevli"
+        return "Görevli"
 
     yoneticiler = [p for p in pozisyonlar if _yonetici_mi(p)]
     digerleri = [p for p in pozisyonlar if not _yonetici_mi(p)] or list(pozisyonlar)

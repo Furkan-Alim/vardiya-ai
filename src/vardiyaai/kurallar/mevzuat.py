@@ -34,8 +34,8 @@ def gunluk_azami_sure(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[Bu
     for r in c[c.net_saat > m.gunluk_azami_saat].itertuples(index=False):
         bulgular.append(Bulgu(
             "GUNLUK_11_SAAT", Siddet.IHLAL, r.sicil_no, r.tarih,
-            f"Gunluk calisma {r.net_saat:.1f} saat, sinir {m.gunluk_azami_saat:.0f} saat.",
-            "4857 s. Is K. m.63", r.net_saat, m.gunluk_azami_saat, r.departman_kodu,
+            f"Günlük çalışma {r.net_saat:.1f} saat; yasal sınır {m.gunluk_azami_saat:.0f} saat.",
+            "4857 s. İş K. m.63", r.net_saat, m.gunluk_azami_saat, r.departman_kodu,
         ))
     return bulgular
 
@@ -65,17 +65,17 @@ def haftalik_azami_sure(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[
         if r.saat > sinir:
             bulgular.append(Bulgu(
                 "HAFTALIK_45_SAAT", Siddet.IHLAL, r.sicil_no, r.son,
-                f"{r.hafta[0]}-{r.hafta[1]}. hafta {r.saat:.1f} saat; "
-                f"{r.saat - sinir:.1f} saat fazla calisma.",
-                "4857 s. Is K. m.63 / m.41", r.saat, sinir, r.dep,
+                f"{r.hafta[1]}. hafta {r.saat:.1f} saat çalışma; "
+                f"{r.saat - sinir:.1f} saat fazla mesai.",
+                "4857 s. İş K. m.63 / m.41", r.saat, sinir, r.dep,
                 ek={"hafta": f"{r.hafta[0]}-{r.hafta[1]}"},
             ))
         elif r.saat >= sinir * RISK_ESIGI:
             bulgular.append(Bulgu(
                 "HAFTALIK_45_SAAT_RISK", Siddet.RISK, r.sicil_no, r.son,
-                f"{r.hafta[0]}-{r.hafta[1]}. hafta {r.saat:.1f} saat; "
-                f"sinira {sinir - r.saat:.1f} saat kaldi.",
-                "4857 s. Is K. m.63", r.saat, sinir, r.dep,
+                f"{r.hafta[1]}. hafta {r.saat:.1f} saat çalışma; "
+                f"yasal sınıra {sinir - r.saat:.1f} saat kaldı.",
+                "4857 s. İş K. m.63", r.saat, sinir, r.dep,
                 ek={"hafta": f"{r.hafta[0]}-{r.hafta[1]}"},
             ))
     return bulgular
@@ -112,9 +112,9 @@ def yillik_fazla_mesai(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[B
             ilk = asim.index[0]
             bulgular.append(Bulgu(
                 "YILLIK_270_SAAT", Siddet.IHLAL, sicil, grup.loc[ilk, "son"],
-                f"{yil} yilinda birikmis fazla calisma {birikim.loc[ilk]:.0f} saat; "
-                f"yillik sinir {sinir:.0f} saat asildi.",
-                "4857 s. Is K. m.41", float(birikim.loc[ilk]), sinir, dep,
+                f"{yil} yılında birikmiş fazla mesai {birikim.loc[ilk]:.0f} saat; "
+                f"yıllık {sinir:.0f} saatlik sınır aşıldı.",
+                "4857 s. İş K. m.41", float(birikim.loc[ilk]), sinir, dep,
                 ek={"yil": yil},
             ))
             continue
@@ -123,9 +123,9 @@ def yillik_fazla_mesai(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[B
         if toplam >= sinir * RISK_ESIGI:
             bulgular.append(Bulgu(
                 "YILLIK_270_SAAT_RISK", Siddet.RISK, sicil, grup.son.iloc[-1],
-                f"{yil} yilinda birikmis fazla calisma {toplam:.0f} saat; "
-                f"sinira {sinir - toplam:.0f} saat kaldi.",
-                "4857 s. Is K. m.41", toplam, sinir, dep, ek={"yil": yil},
+                f"{yil} yılında birikmiş fazla mesai {toplam:.0f} saat; "
+                f"yıllık sınıra {sinir - toplam:.0f} saat kaldı.",
+                "4857 s. İş K. m.41", toplam, sinir, dep, ek={"yil": yil},
             ))
     return bulgular
 
@@ -142,8 +142,8 @@ def gece_calismasi(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[Bulgu
     return [
         Bulgu(
             "GECE_7_5_SAAT", Siddet.IHLAL, r.sicil_no, r.tarih,
-            f"Gece calismasi {r.net_saat:.1f} saat, sinir {m.gece_azami_saat} saat.",
-            "4857 s. Is K. m.69", r.net_saat, m.gece_azami_saat, r.departman_kodu,
+            f"Gece çalışması {r.net_saat:.1f} saat; yasal sınır {m.gece_azami_saat} saat.",
+            "4857 s. İş K. m.69", r.net_saat, m.gece_azami_saat, r.departman_kodu,
         )
         for r in aday.itertuples(index=False)
     ]
@@ -164,9 +164,9 @@ def ara_dinlenme(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[Bulgu]:
         if r.mola_dk < asgari:
             bulgular.append(Bulgu(
                 "ARA_DINLENME", Siddet.IHLAL, r.sicil_no, r.tarih,
-                f"{r.net_saat:.1f} saatlik calisma icin {asgari} dk mola gerekir, "
+                f"{r.net_saat:.1f} saatlik çalışma için en az {asgari} dk mola gerekir; "
                 f"planlanan {r.mola_dk:.0f} dk.",
-                "4857 s. Is K. m.68", r.mola_dk, float(asgari), r.departman_kodu,
+                "4857 s. İş K. m.68", r.mola_dk, float(asgari), r.departman_kodu,
             ))
     return bulgular
 
@@ -189,9 +189,9 @@ def vardiyalar_arasi_dinlenme(
     return [
         Bulgu(
             "VARDIYA_ARASI_11_SAAT", Siddet.IHLAL, r.sicil_no, r.tarih,
-            f"Onceki vardiyadan sonra {r.bosluk:.1f} saat dinlenme; "
-            f"en az {sinir:.0f} saat olmali.",
-            "Postalar Yonetmeligi m.7", r.bosluk, sinir, r.departman_kodu,
+            f"Önceki vardiyadan sonra yalnızca {r.bosluk:.1f} saat dinlenme; "
+            f"en az {sinir:.0f} saat olmalı.",
+            "Postalar Yönetmeliği m.7", r.bosluk, sinir, r.departman_kodu,
             ek={"onceki_vardiya": str(r.onceki_tarih)},
         )
         for r in aday.itertuples(index=False)
@@ -222,15 +222,15 @@ def hafta_tatili(c: pd.DataFrame, m: MevzuatKurallari = MEVZUAT) -> list[Bulgu]:
             if seri == 7:
                 bulgular.append(Bulgu(
                     "HAFTA_TATILI", Siddet.IHLAL, sicil, gunler[i],
-                    "Yedi gun ust uste calisma; hafta tatili kullandirilmamis.",
-                    "4857 s. Is K. m.46", 7.0, 6.0, dep,
+                    "Yedi gün üst üste çalışma; hafta tatili kullandırılmamış.",
+                    "4857 s. İş K. m.46", 7.0, 6.0, dep,
                 ))
             elif seri == 6:
                 bulgular.append(Bulgu(
                     "HAFTA_TATILI_RISK", Siddet.RISK, sicil, gunler[i],
-                    "Alti gun ust uste calisma; yarin da calisilirsa "
-                    "hafta tatili ihlali olusur.",
-                    "4857 s. Is K. m.46", 6.0, 6.0, dep,
+                    "Altı gün üst üste çalışma; yarın da çalışılırsa "
+                    "hafta tatili ihlali oluşur.",
+                    "4857 s. İş K. m.46", 6.0, 6.0, dep,
                 ))
     return bulgular
 
