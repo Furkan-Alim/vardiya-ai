@@ -103,13 +103,18 @@ class VardiyaTipi:
 VARDIYA_TIPLERI: dict[str, VardiyaTipi] = {
     v.kod: v
     for v in [
-        VardiyaTipi("S", "Sabah", "08:00", "16:00", 30),
-        VardiyaTipi("A", "Aksam", "16:00", "00:00", 30),
-        VardiyaTipi("G", "Gece", "00:00", "08:00", 30, gece_mi=True),
-        VardiyaTipi("D", "Duz gunduz", "09:00", "18:00", 60),
-        VardiyaTipi("U", "Uzun gunduz", "08:00", "20:00", 90),
+        # Kodlar ve saatler gercek bir otel grubunun vardiya tanimlarindan
+        # alinmistir (bkz. docs/kalibrasyon.md). Kayitlarin %95'i 8 saatlik,
+        # %8'i 9 saatliktir; 8 saatlik vardiyada 30 dk, 9 saatlikte 60 dk
+        # mola ile net sureler sirasiyla 7,5 ve 8,0 saat olur.
+        VardiyaTipi("A", "Sabah", "08:00", "16:00", 30),
+        VardiyaTipi("G", "Gunduz", "09:00", "17:00", 30),
+        VardiyaTipi("B", "Aksam", "16:00", "00:00", 30),
+        VardiyaTipi("K", "Ofis", "09:00", "18:00", 60),
+        VardiyaTipi("C", "Gece", "00:00", "08:00", 30, gece_mi=True),
+        VardiyaTipi("O", "Uzun gunduz", "08:00", "20:00", 90),
         VardiyaTipi("OFF", "Hafta tatili", "00:00", "00:00", 0, calisma_mi=False),
-        VardiyaTipi("IZ", "Yillik izin", "00:00", "00:00", 0, calisma_mi=False),
+        VardiyaTipi("IZ", "Ucretli izin", "00:00", "00:00", 0, calisma_mi=False),
         VardiyaTipi("RT", "Raporlu", "00:00", "00:00", 0, calisma_mi=False),
     ]
 }
@@ -136,43 +141,57 @@ class Departman:
 DEPARTMANLAR: dict[str, Departman] = {
     d.kod: d
     for d in [
+        # Vardiya dagilimlari gercek bir otelin kayitlarindan olculmustur
+        # (bkz. docs/kalibrasyon.md). Gece kadrosu yalnizca guvenlik, kat
+        # hizmetleri ve teknikte bulunur ve hicbirinde %13'u gecmez.
         Departman(
-            "ONB", "On Buro", 4, 1.2,
-            {"S": 0.40, "A": 0.40, "G": 0.20},
+            "ONB", "On Buro", 4, 1.1,
+            {"A": 0.50, "B": 0.35, "C": 0.15},
             ("Resepsiyonist", "On Buro Sefi", "Bellboy"),
             yirmi_dort_saat=True,
         ),
         Departman(
             "KAT", "Kat Hizmetleri", 6, 4.2,
-            {"S": 0.65, "A": 0.35},
+            {"A": 0.72, "B": 0.21, "C": 0.07},
             ("Kat Gorevlisi", "Kat Sefi", "Camasirhane Gorevlisi"),
+            yirmi_dort_saat=True,
         ),
         Departman(
-            "FB", "Yiyecek Icecek Servis", 5, 3.6,
-            {"S": 0.35, "A": 0.45, "U": 0.20},
+            "GEN", "Genel Alan", 3, 1.4,
+            {"A": 0.49, "B": 0.31, "G": 0.16, "C": 0.04},
+            ("Temizlik Gorevlisi", "Genel Alan Sefi"),
+        ),
+        Departman(
+            "FB", "Yiyecek Icecek Servis", 5, 3.5,
+            {"G": 0.60, "A": 0.22, "B": 0.18},
             ("Garson", "Komi", "Restoran Sefi", "Barmen"),
         ),
         Departman(
             "MUT", "Mutfak", 6, 2.4,
-            {"S": 0.45, "A": 0.40, "U": 0.15},
+            {"G": 0.62, "A": 0.25, "B": 0.13},
             ("Asci", "Asci Yardimcisi", "Bulasikci", "Sef"),
         ),
         Departman(
-            "TEK", "Teknik Servis", 3, 0.3,
-            {"D": 0.60, "A": 0.25, "G": 0.15},
+            "TEK", "Teknik Servis", 3, 0.4,
+            {"A": 0.88, "K": 0.05, "B": 0.04, "C": 0.03},
             ("Teknisyen", "Teknik Sef"),
             yirmi_dort_saat=True,
         ),
         Departman(
-            "GUV", "Guvenlik", 4, 0.2,
-            {"S": 0.33, "A": 0.33, "G": 0.34},
+            "GUV", "Guvenlik", 5, 0.3,
+            {"A": 0.54, "B": 0.27, "C": 0.13, "K": 0.06},
             ("Guvenlik Gorevlisi", "Guvenlik Amiri"),
             yirmi_dort_saat=True,
         ),
         Departman(
             "SPA", "SPA ve Rekreasyon", 2, 0.9,
-            {"D": 0.55, "A": 0.45},
+            {"G": 0.70, "B": 0.30},
             ("SPA Terapisti", "Cankurtaran", "Animator"),
+        ),
+        Departman(
+            "IDR", "Idari", 3, 0.2,
+            {"K": 0.85, "A": 0.15},
+            ("Muhasebe Uzmani", "Insan Kaynaklari Uzmani", "Satis Uzmani"),
         ),
     ]
 }

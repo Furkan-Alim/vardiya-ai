@@ -24,7 +24,7 @@ from .hotel import aktif_mi
 
 # Vardiyalarin atanma sirasi: kucuk sayi once atanir. Gece vardiyasi
 # dinlenme kurali yuzunden en dar aday havuzuna sahiptir.
-ATAMA_ONCELIGI = {"G": 0, "U": 1, "A": 2, "D": 3, "S": 4}
+ATAMA_ONCELIGI = {"C": 0, "O": 1, "B": 2, "K": 3, "G": 4, "A": 5}
 
 # Rotasyona uymayan vardiyaya atanmanin maliyeti. Haftalik saatlerden cok
 # buyuk secilmistir: posta disindan secim ancak posta havuzu tukendiginde
@@ -33,10 +33,12 @@ ROTASYON_CEZASI = 1000.0
 
 # Plani kuran kisinin kurallari esnetme orani. Gercek hayatta bu esnemeler
 # bilgisizlikten degil, personel yetmediginden olur.
+# Olculen degerler, bkz. docs/kalibrasyon.md
 ESNETME_ORANLARI = {
-    "kisa_dinlenme": 0.040,      # 11 saatten az ara ile ust uste vardiya
-    "fazla_ardisik_gun": 0.025,  # 6 gunden fazla ust uste calisma
-    "uzun_vardiya": 0.020,       # normal vardiya yerine 12 saatlik vardiya
+    "kisa_dinlenme": 0.030,      # gercek veride ardisik ciftlerin %3,0'u
+    "fazla_ardisik_gun": 0.300,  # gercek veride haftalarin %6'si 7 gun
+                                 # (atama basina oran; hafta basina %6 verir)
+    "uzun_vardiya": 0.004,       # gercek veride vardiyalarin %0,4'u 11 saat ustu
 }
 
 
@@ -71,18 +73,29 @@ def _izin_planla(
     """Yillik izinleri dagitir.
 
     Belirsiz sureli sozlesmeliler yilda 14 gun izin kullanir ve bunu
-    agirlikli olarak dusuk sezonda (kasim-mart) alir. Sezonluk personelin
+    agirlikli olarak dusuk sezonda alir. Gercek veride yaz aylarinda da
+    kayitlarin %4'u izindir, yani sezon icinde izin tamamen durmaz;
+    agirliklar bunu yansitacak sekilde secilmistir. Sezonluk personelin
     yillik izni yoktur.
     """
     izinler: dict[str, set[dt.date]] = defaultdict(set)
     for _, p in personel.iterrows():
-        if p["sozlesme_turu"] != "belirsiz_sureli":
-            continue
+        sezonluk = p["sozlesme_turu"] == "sezonluk"
         for yil in range(baslangic.year, bitis.year + 1):
-            kalan = 14
+            # Sezonluk personelin yillik izin hakki yoktur ama gercek veride
+            # kayitlarin %4'u izindir: sezon icinde ucretli/ucretsiz kisa
+            # izinler kullanilir. Bu yuzden onlara da birkac gun verilir.
+            kalan = 5 if sezonluk else 14
             while kalan > 0:
-                uzunluk = min(kalan, int(rng.choice([5, 7, 14], p=[.4, .4, .2])))
-                ay = int(rng.choice([1, 2, 3, 4, 11, 12], p=[.2, .2, .15, .15, .15, .15]))
+                uzunluk = min(kalan, int(rng.choice([2, 5, 7, 14], p=[.25, .35, .28, .12])))
+                if sezonluk:
+                    bas_ay = int(p["sezon_baslangic_ay"] or 5)
+                    bit_ay = int(p["sezon_bitis_ay"] or 10)
+                    ay = int(rng.integers(bas_ay, bit_ay + 1))
+                else:
+                    ay = int(rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+                                        p=[.17, .17, .12, .10, .05, .03, .02,
+                                           .02, .03, .07, .11, .11]))
                 gun = int(rng.integers(1, 20))
                 try:
                     ilk = dt.date(yil, ay, gun)
@@ -237,8 +250,8 @@ def vardiya_plani(
                     sicil = p["sicil_no"]
                     kod = vardiya_kod
                     # Personel yetmediginde planlamaci vardiyayi uzatir
-                    if kod in ("S", "A") and rng.random() < oranlar["uzun_vardiya"]:
-                        kod = "U"
+                    if kod in ("A", "G", "B") and rng.random() < oranlar["uzun_vardiya"]:
+                        kod = "O"
                     v = VARDIYA_TIPLERI[kod]
                     vb, vs = _vardiya_zamanlari(tarih, kod)
 

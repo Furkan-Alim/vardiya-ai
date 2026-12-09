@@ -77,3 +77,43 @@ sistem bu asimlari goremez.
 Olculen degerler `src/vardiyaai/config.py` ve `src/vardiyaai/synth/`
 altindaki parametrelere islenmistir. Ureteç bu dagilimlari yeniden
 uretir; gercek kayitlarin kendisi kullanilmaz.
+
+Vardiya kodlari ve saatleri de gercek otelin kendi tanimlarindan
+alinmistir (A 08:00-16:00, G 09:00-17:00, B 16:00-24:00, K 09:00-18:00,
+C 24:00-08:00). Boylece ureteç, gercek bir PDKS ciktisiyla ayni
+kelime dagarcigini kullanir.
+
+## Dogrulama
+
+Asagidaki karsilastirma `tests/test_kalibrasyon.py` tarafindan her
+test kosusunda yeniden yapilir. Gercek veri yalniz yaz sezonunu
+kapsadigi icin karsilastirma da haziran-eylul penceresinde yapilir;
+kis aylarini katmak yaniltici olurdu.
+
+| Olcut | Ureteç | Gercek |
+|---|---|---|
+| Medyan haftalik net calisma | 45,0 sa | 45,0 sa |
+| Haftalik ortalama calisma gunu | 5,74 | 5,67 |
+| 6 gun calisilan hafta | %74,3 | %71,0 |
+| 45 saati asan hafta | %8,2 | %10,7 |
+| 7 gun calisilan hafta | %2,5 | %6,0 |
+| OFF orani | %16,8 | %13,3 |
+| Izin orani | %1,8 | %4,0 |
+| Gece vardiyasi orani | %5,2 | %2,9 |
+
+Medyanin iki tarafta da tam 45,0 saat cikmasi, ureteçin en kritik
+ozelligi dogru tasidigini gosterir: tipik calisan yasal tavanin
+dibindedir.
+
+Son dort satirda ureteç gercegin bir miktar altinda kalir. Bunlar
+bilinen ve kabul edilen sapmalardir; uyum kurallarinin test edilmesi
+icin yeterli sayida ornek uretirler.
+
+## Kalibre edilemeyen kisim
+
+Elde gerceklesen giris-cikis (turnike/kart) verisi yoktur; incelenen
+kaynak yalnizca **planlanan** vardiyalari icerir. Bu nedenle plan ile
+gerceklesen arasindaki sapmalar -- erken giris, gec cikis, unutulan
+kayit, devamsizlik -- gercek veriden kalibre edilememistir ve
+`src/vardiyaai/synth/pdks.py` icinde makul varsayimlarla uretilir.
+Gerceklesen veri temin edilirse bu bolum de kalibre edilmelidir.

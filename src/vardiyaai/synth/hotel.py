@@ -39,6 +39,9 @@ def _slug(metin: str) -> str:
     return "".join(c for c in norm if not unicodedata.combining(c)).lower()
 
 
+# Gunluk ihtiyacin kac katı kadro tutulacagi (bkz. docs/kalibrasyon.md)
+KADRO_CARPANI = 1.17
+
 YONETICI_ANAHTARLARI = ("Sef", "Amiri", "Mudur")
 
 
@@ -82,8 +85,10 @@ def personel_kadrosu(
     """Departman bazinda personel kadrosu uretir.
 
     Kadro buyuklugu, zirve sezondaki gunluk ihtiyacin uzerine hafta tatili
-    ve izin payi eklenerek hesaplanir. Haftada 6 gun calisma varsayimiyla
-    gunluk ihtiyacin yaklasik 1,35 kati cekirdek + sezonluk kadro gerekir.
+    ve izin payi eklenerek hesaplanir. Carpan, gercek veride olculen
+    haftalik 5,67 gunluk calismayi (haftalarin %71'i 6 gun) yeniden
+    uretecek sekilde ayarlanmistir. Daha buyuk bir carpan herkesi haftada
+    5 gune dusurur ve gercek yogunlugu yansitmaz.
 
     Donen kolonlar:
         sicil_no, ad_soyad, departman_kodu, departman, pozisyon, kidem,
@@ -107,8 +112,8 @@ def personel_kadrosu(
         kis = dep.gunluk_ihtiyac(dusuk_misafir)
 
         # Cekirdek kadro kis ihtiyacini, toplam kadro zirve ihtiyacini karsilar
-        cekirdek = max(2, int(np.ceil(kis * 1.35)))
-        toplam = max(cekirdek, int(np.ceil(zirve * 1.35)))
+        cekirdek = max(2, int(np.ceil(kis * KADRO_CARPANI)))
+        toplam = max(cekirdek, int(np.ceil(zirve * KADRO_CARPANI)))
         sezonluk = toplam - cekirdek
 
         for i in range(toplam):
