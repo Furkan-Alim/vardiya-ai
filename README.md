@@ -40,8 +40,8 @@ alacagi riski coktan dogmustur.
 | Modul | Durum |
 |---|---|
 | Sentetik veri ureteci | tamam |
-| Kural motoru (uyum kontrolu) | siradaki |
-| Arayuz | planlandi |
+| Kural motoru (uyum kontrolu) | tamam |
+| Arayuz | siradaki |
 | Tahmin motoru | planlandi |
 | Optimizasyon motoru | planlandi |
 | Asistan | planlandi |
@@ -91,6 +91,47 @@ olarak gercek hayattaki sapmalari tasir:
 dogrulamak icindir. Gercek bir PDKS ciktisinda bu kolon bulunmaz ve
 kural motoru bu kolonu kullanmaz.
 
+## Uyum denetimi
+
+```bash
+python scripts/uyum_raporu.py
+python scripts/uyum_raporu.py --sadece-plan
+python scripts/uyum_raporu.py --cikti data/bulgular.csv
+```
+
+Kural motoru uc tur bulgu uretir:
+
+| Siddet | Anlami |
+|---|---|
+| `ihlal` | Mevzuata aykirilik olusmus |
+| `risk` | Henuz ihlal yok, sinira yaklasilmis; plan degistirilerek onlenebilir |
+| `uyumsuzluk` | Plan ile kayit ortusmuyor; incelenmeli |
+
+Uygulanan kurallar:
+
+| Kod | Kural | Dayanak |
+|---|---|---|
+| `HAFTALIK_45_SAAT` | Haftalik calisma 45 saati asamaz | m.63 / m.41 |
+| `GUNLUK_11_SAAT` | Gunluk calisma 11 saati asamaz | m.63 |
+| `YILLIK_270_SAAT` | Yillik fazla calisma 270 saati asamaz | m.41 |
+| `GECE_7_5_SAAT` | Gece calismasi 7,5 saati asamaz | m.69 |
+| `ARA_DINLENME` | Vardiya suresine gore asgari mola | m.68 |
+| `HAFTA_TATILI` | Yedi gunluk donemde 24 saat kesintisiz tatil | m.46 |
+| `VARDIYA_ARASI_11_SAAT` | Iki vardiya arasi en az 11 saat | Postalar Yon. m.7 |
+
+Ayni motor iki asamada calisir: plan asamasinda ihlal olusmadan uyarir,
+denetim asamasinda gerceklesen kayitlari olcer. Kurallar deterministiktir;
+bir ihlalin var olup olmadigi hesapla belirlenir, modelle tahmin edilmez.
+
+### m.68'in dairesel tanimi
+
+Ara dinlenme kademeleri calisma suresine baglidir, calisma suresi ise
+vardiya suresinden mola dusulerek bulunur. Bu tanim bazi vardiya sureleri
+icin sabit nokta vermez: 8,2 saatlik bir vardiyada 30 dk mola verilirse
+calisma 7,7 saate cikar ve kanun 60 dk ister; 60 dk verilirse calisma
+7,2 saate duser ve 30 dk yeterdi. Motor, kanunu saglayan en kucuk molayi
+arayarak bu dairesellikten cikar (`MevzuatKurallari.asgari_mola_dk`).
+
 ## Yapi
 
 ```
@@ -101,10 +142,20 @@ src/vardiyaai/
     hotel.py         personel kadrosu
     schedule.py      vardiya plani
     pdks.py          giris-cikis kayitlari
+  kurallar/
+    temel.py         ortak veri yapilari, normallestirme
+    mevzuat.py       Is Kanunu kurallari
+    uzlastirma.py    plan ile gerceklesenin karsilastirilmasi
+    motor.py         kurallari calistirip rapor ureten katman
 scripts/
   generate_data.py   uctan uca veri uretimi
+  uyum_raporu.py     uyum denetimi raporu
+docs/
+  kalibrasyon.md     gercek veriden olculen parametreler
 tests/
-  test_synth.py      ureteç dogrulamalari
+  test_synth.py        ureteç dogrulamalari
+  test_kalibrasyon.py  ureteç gercek veriye yakin mi
+  test_kurallar.py     kural motoru birim testleri
 ```
 
 ## Test

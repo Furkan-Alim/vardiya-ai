@@ -48,11 +48,37 @@ class MevzuatKurallari:
     gece_bitis_saat: int = 6
 
     def asgari_ara_dinlenme_dk(self, calisma_saati: float) -> int:
-        """Verilen calisma suresi icin kanunen asgari mola suresi (dakika)."""
+        """Verilen *calisma suresi* icin kanunen asgari mola (dakika).
+
+        m.68 kademeleri calisma suresine gore tanimlidir; ara dinlenme
+        calisma suresinden sayilmaz (m.68 son fikra).
+        """
         for esik, dakika in self.ara_dinlenme_kademeleri:
             if calisma_saati > esik:
                 return dakika
         return 0
+
+    def asgari_mola_dk(self, vardiya_suresi: float) -> int:
+        """Verilen *vardiya suresi* (isyerinde gecen sure) icin asgari mola.
+
+        m.68 molayi calisma suresine baglar, calisma suresi ise
+        vardiya suresinden mola dusulerek bulunur. Bu tanim doguru
+        olarak dairesel oldugu icin bazi vardiya sureleri (ornegin 8,2
+        saat) icin sabit nokta yoktur: 30 dk mola verilirse calisma 7,7
+        saate cikar ve 60 dk gerekir; 60 dk verilirse calisma 7,2 saate
+        duser ve 30 dk yeterdi.
+
+        Cozum, kanunu saglayan en kucuk molayi aramaktir: molanin,
+        kendisi dusuldukten sonra kalan calisma suresi icin gereken
+        asgariye esit ya da ondan fazla olmasi yeterlidir. Kanunun
+        istediginden fazla mola vermek hicbir zaman aykirilik degildir.
+        """
+        secenekler = sorted({d for _, d in self.ara_dinlenme_kademeleri})
+        for dakika in secenekler:
+            kalan = vardiya_suresi - dakika / 60
+            if dakika >= self.asgari_ara_dinlenme_dk(kalan):
+                return dakika
+        return secenekler[-1] if secenekler else 0
 
 
 # ------------------------------------------------------- isletme ayarlari
